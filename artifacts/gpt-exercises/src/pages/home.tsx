@@ -1,7 +1,13 @@
+import { useState } from "react";
 import { Link } from "wouter";
-import { useGetProgress, getGetProgressQueryKey } from "@workspace/api-client-react";
+import {
+  useGetProgress,
+  getGetProgressQueryKey,
+  getListResponsesQueryKey,
+} from "@workspace/api-client-react";
+import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { Layout } from "@/components/layout";
-import { ArrowRight, Target, UserCheck, Map, FileText } from "lucide-react";
+import { ArrowRight, Target, UserCheck, Map, FileText, Sparkles, Check } from "lucide-react";
 
 const EXERCISES = [
   {
@@ -58,9 +64,28 @@ const EXERCISES = [
   },
 ];
 
+async function seedExamples() {
+  const res = await fetch("/api/seed-examples", { method: "POST" });
+  if (!res.ok) throw new Error("Failed to load examples");
+  return res.json();
+}
+
 export default function Home() {
+  const queryClient = useQueryClient();
   const { data: progress } = useGetProgress(undefined, {
     query: { queryKey: getGetProgressQueryKey() },
+  });
+
+  const [seeded, setSeeded] = useState(false);
+
+  const seedMutation = useMutation({
+    mutationFn: seedExamples,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: getListResponsesQueryKey() });
+      queryClient.invalidateQueries({ queryKey: getGetProgressQueryKey() });
+      setSeeded(true);
+      setTimeout(() => setSeeded(false), 3000);
+    },
   });
 
   return (
@@ -79,31 +104,61 @@ export default function Home() {
           </p>
         </div>
 
-        {/* Progress summary */}
-        {progress && (
-          <div className="bg-card border border-border rounded-xl p-6 shadow-sm">
-            <div className="flex items-end justify-between mb-4">
-              <div>
-                <p className="text-sm font-medium text-muted-foreground uppercase tracking-wide">Overall progress</p>
-                <p className="text-3xl font-bold text-foreground mt-1">{Math.round(progress.completionPercent)}%</p>
-              </div>
-              <p className="text-sm text-muted-foreground pb-1">
-                {progress.completedFields} of {progress.totalFields} fields complete
+        {/* Progress summary + Load Examples */}
+        <div className="bg-card border border-border rounded-xl p-6 shadow-sm space-y-5">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <p className="text-sm font-medium text-muted-foreground uppercase tracking-wide">Overall progress</p>
+              <p className="text-3xl font-bold text-foreground mt-1">
+                {progress ? `${Math.round(progress.completionPercent)}%` : "—"}
               </p>
             </div>
+            <div className="flex flex-col items-end gap-2">
+              {progress && (
+                <p className="text-sm text-muted-foreground">
+                  {progress.completedFields} of {progress.totalFields} fields complete
+                </p>
+              )}
+              <button
+                onClick={() => seedMutation.mutate()}
+                disabled={seedMutation.isPending || seeded}
+                className="flex items-center gap-2 text-sm font-semibold px-4 py-2 rounded-lg border border-primary/40 text-primary bg-primary/5 hover:bg-primary/10 disabled:opacity-60 transition-all"
+              >
+                {seeded ? (
+                  <>
+                    <Check className="w-4 h-4" />
+                    Answers loaded
+                  </>
+                ) : seedMutation.isPending ? (
+                  <>
+                    <span className="w-4 h-4 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+                    Loading…
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="w-4 h-4" />
+                    Load example answers
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+
+          {progress && (
             <div className="h-2 bg-secondary rounded-full overflow-hidden">
               <div
                 className="h-full bg-primary rounded-full transition-all duration-700 ease-out"
                 style={{ width: `${progress.completionPercent}%` }}
               />
             </div>
-            {progress.completedFields === progress.totalFields && progress.totalFields > 0 && (
-              <p className="mt-3 text-sm font-semibold text-primary">
-                All exercises complete — your GPT framework is ready.
-              </p>
-            )}
-          </div>
-        )}
+          )}
+
+          {progress?.completedFields === progress?.totalFields && (progress?.totalFields ?? 0) > 0 && (
+            <p className="text-sm font-semibold text-primary">
+              All exercises complete — your GPT framework is ready.
+            </p>
+          )}
+        </div>
 
         {/* Exercise cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
