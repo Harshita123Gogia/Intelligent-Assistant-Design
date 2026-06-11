@@ -28,7 +28,7 @@ export function AutoSaveTextarea({
   className 
 }: AutoSaveTextareaProps) {
   const queryClient = useQueryClient();
-  const { data: responses } = useListResponses(undefined, { 
+  const { data: responses } = useListResponses({ 
     query: { queryKey: getListResponsesQueryKey() } 
   });
   

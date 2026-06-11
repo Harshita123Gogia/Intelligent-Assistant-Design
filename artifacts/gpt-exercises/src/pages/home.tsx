@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "wouter";
 import {
   useGetProgress,
+  useResetResponses,
   getGetProgressQueryKey,
   getListResponsesQueryKey,
 } from "@workspace/api-client-react";
@@ -10,6 +11,7 @@ import { Layout } from "@/components/layout";
 import { VideoPanel } from "@/components/video-panel";
 import { GithubPanel } from "@/components/github-panel";
 import { SubmissionSummary } from "@/components/submission-summary";
+import { ResetDialog } from "@/components/reset-dialog";
 import { ArrowRight, Target, UserCheck, Map, FileText, Sparkles, Check } from "lucide-react";
 
 const EXERCISES = [
@@ -75,11 +77,20 @@ async function seedExamples() {
 
 export default function Home() {
   const queryClient = useQueryClient();
-  const { data: progress } = useGetProgress(undefined, {
+  const { data: progress } = useGetProgress({
     query: { queryKey: getGetProgressQueryKey() },
   });
 
   const [seeded, setSeeded] = useState(false);
+
+  const resetMutation = useResetResponses({
+    mutation: {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: getListResponsesQueryKey() });
+        queryClient.invalidateQueries({ queryKey: getGetProgressQueryKey() });
+      },
+    },
+  });
 
   const seedMutation = useMutation({
     mutationFn: seedExamples,
@@ -146,6 +157,10 @@ export default function Home() {
                   </>
                 )}
               </button>
+              <ResetDialog
+                onConfirm={() => resetMutation.mutate()}
+                isResetting={resetMutation.isPending}
+              />
             </div>
           </div>
 

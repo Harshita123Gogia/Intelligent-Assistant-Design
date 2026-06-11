@@ -63,6 +63,16 @@ paths:
               schema:
                 $ref: "#/components/schemas/ExerciseResponse"
 
+  /exercises/responses/reset:
+    delete:
+      operationId: resetResponses
+      tags: [exercises]
+      summary: Delete all exercise responses
+      description: Permanently removes every saved response, resetting the workbook to blank
+      responses:
+        "204":
+          description: All responses deleted
+
   /exercises/responses/{id}:
     patch:
       operationId: updateResponse

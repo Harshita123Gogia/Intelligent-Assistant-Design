@@ -29,6 +29,11 @@ router.post("/", async (req, res) => {
   res.status(201).json(created);
 });
 
+router.delete("/reset", async (_req, res) => {
+  await db.delete(exerciseResponsesTable);
+  res.status(204).send();
+});
+
 router.patch("/:id", async (req, res) => {
   const paramsParsed = UpdateResponseParams.safeParse({ id: Number(req.params.id) });
   if (!paramsParsed.success) {

@@ -267,6 +267,77 @@ export const useSaveResponse = <TError = ErrorType<unknown>,
       return useMutation(getSaveResponseMutationOptions(options));
     }
 
+export const getResetResponsesUrl = () => {
+
+
+
+
+  return `/api/exercises/responses/reset`
+}
+
+/**
+ * Permanently removes every saved response, resetting the workbook to blank
+ * @summary Delete all exercise responses
+ */
+export const resetResponses = async ( options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getResetResponsesUrl(),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getResetResponsesMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resetResponses>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof resetResponses>>, TError,void, TContext> => {
+
+const mutationKey = ['resetResponses'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof resetResponses>>, void> = () => {
+
+
+          return  resetResponses(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ResetResponsesMutationResult = NonNullable<Awaited<ReturnType<typeof resetResponses>>>
+
+    export type ResetResponsesMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Delete all exercise responses
+ */
+export const useResetResponses = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resetResponses>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof resetResponses>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getResetResponsesMutationOptions(options));
+    }
+
 export const getUpdateResponseUrl = (id: number,) => {
 
 
