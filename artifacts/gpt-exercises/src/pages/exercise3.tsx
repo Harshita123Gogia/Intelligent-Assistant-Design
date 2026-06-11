@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { Layout } from "@/components/layout";
 import { AutoSaveTextarea } from "@/components/auto-save-textarea";
 import { VideoPanel } from "@/components/video-panel";
+import { GithubPanel } from "@/components/github-panel";
 import { Map, ChevronRight, Lightbulb, ArrowRight, Check, X } from "lucide-react";
 
 export default function Exercise3() {
@@ -12,6 +13,7 @@ export default function Exercise3() {
     <Layout>
       <div className="space-y-8">
         <VideoPanel />
+        <GithubPanel />
         {/* Breadcrumb */}
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <Link href="/" className="hover:text-foreground transition-colors">Dashboard</Link>
