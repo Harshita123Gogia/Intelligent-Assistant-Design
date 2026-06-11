@@ -3,13 +3,17 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: GPT Exercise Workbook API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: exercises
+    description: Exercise response operations
+  - name: progress
+    description: Progress tracking operations
 paths:
   /healthz:
     get:
@@ -24,6 +28,93 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /exercises/responses:
+    get:
+      operationId: listResponses
+      tags: [exercises]
+      summary: List all exercise responses
+      description: Returns all saved exercise responses for the session
+      responses:
+        "200":
+          description: List of responses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ExerciseResponse"
+    post:
+      operationId: saveResponse
+      tags: [exercises]
+      summary: Save an exercise response
+      description: Save or update a user's response to an exercise field
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExerciseResponseInput"
+      responses:
+        "201":
+          description: Saved response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExerciseResponse"
+
+  /exercises/responses/{id}:
+    patch:
+      operationId: updateResponse
+      tags: [exercises]
+      summary: Update an exercise response
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ExerciseResponseUpdate"
+      responses:
+        "200":
+          description: Updated response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExerciseResponse"
+    delete:
+      operationId: deleteResponse
+      tags: [exercises]
+      summary: Delete an exercise response
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /progress:
+    get:
+      operationId: getProgress
+      tags: [progress]
+      summary: Get overall progress summary
+      description: Returns completion stats across all exercises
+      responses:
+        "200":
+          description: Progress summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProgressSummary"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +125,86 @@ components:
       required:
         - status
 
+    ExerciseResponse:
+      type: object
+      required:
+        - id
+        - exerciseNumber
+        - fieldKey
+        - content
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: integer
+        exerciseNumber:
+          type: integer
+          description: Which exercise (1-4)
+        fieldKey:
+          type: string
+          description: Identifier for the specific field within the exercise
+        content:
+          type: string
+          description: The user's written response
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    ExerciseResponseInput:
+      type: object
+      required:
+        - exerciseNumber
+        - fieldKey
+        - content
+      properties:
+        exerciseNumber:
+          type: integer
+        fieldKey:
+          type: string
+        content:
+          type: string
+
+    ExerciseResponseUpdate:
+      type: object
+      properties:
+        content:
+          type: string
+
+    ProgressSummary:
+      type: object
+      required:
+        - totalFields
+        - completedFields
+        - completionPercent
+        - byExercise
+      properties:
+        totalFields:
+          type: integer
+        completedFields:
+          type: integer
+        completionPercent:
+          type: number
+        byExercise:
+          type: array
+          items:
+            $ref: "#/components/schemas/ExerciseProgress"
+
+    ExerciseProgress:
+      type: object
+      required:
+        - exerciseNumber
+        - title
+        - completedFields
+        - totalFields
+      properties:
+        exerciseNumber:
+          type: integer
+        title:
+          type: string
+        completedFields:
+          type: integer
+        totalFields:
+          type: integer
