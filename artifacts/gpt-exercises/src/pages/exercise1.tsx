@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "wouter";
 import { Layout } from "@/components/layout";
 import { AutoSaveTextarea } from "@/components/auto-save-textarea";
+import { VideoPanel } from "@/components/video-panel";
 import { Target, ChevronRight, Lightbulb, ArrowRight } from "lucide-react";
 
 export default function Exercise1() {
@@ -10,6 +11,7 @@ export default function Exercise1() {
   return (
     <Layout>
       <div className="space-y-8">
+        <VideoPanel />
         {/* Breadcrumb */}
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <Link href="/" className="hover:text-foreground transition-colors">Dashboard</Link>

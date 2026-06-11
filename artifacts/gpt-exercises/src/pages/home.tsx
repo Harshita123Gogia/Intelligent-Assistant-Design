@@ -7,6 +7,7 @@ import {
 } from "@workspace/api-client-react";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { Layout } from "@/components/layout";
+import { VideoPanel } from "@/components/video-panel";
 import { ArrowRight, Target, UserCheck, Map, FileText, Sparkles, Check } from "lucide-react";
 
 const EXERCISES = [
@@ -91,6 +92,7 @@ export default function Home() {
   return (
     <Layout>
       <div className="space-y-10">
+        <VideoPanel />
         {/* Header */}
         <div className="space-y-3">
           <div className="inline-block bg-primary/10 text-primary text-xs font-semibold tracking-widest uppercase px-3 py-1 rounded-full">
