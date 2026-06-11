@@ -6,3 +6,9 @@ id = "lycBiZn7pVCk1jixS6nTz"
 uri = "file://attached_assets/gpt-exercise-workbook-answers.pdf"
 type = "pdf"
 title = "GPT Exercise Workbook — Answer Key (PDF)"
+
+[[outputs]]
+id = "kLU7L4BmptzrSdMVnG-6d"
+uri = "file://attached_assets/gpt-exercise-workbook-my-answers.pdf"
+type = "pdf"
+title = "GPT Exercise Workbook — My Answers"
