@@ -9,6 +9,7 @@ import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { Layout } from "@/components/layout";
 import { VideoPanel } from "@/components/video-panel";
 import { GithubPanel } from "@/components/github-panel";
+import { SubmissionSummary } from "@/components/submission-summary";
 import { ArrowRight, Target, UserCheck, Map, FileText, Sparkles, Check } from "lucide-react";
 
 const EXERCISES = [
@@ -163,6 +164,9 @@ export default function Home() {
             </p>
           )}
         </div>
+
+        {/* Submission summary */}
+        <SubmissionSummary />
 
         {/* Exercise cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
